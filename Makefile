@@ -15,6 +15,9 @@ INJECT_MINICCC=if test -f $(WORKDIR)/$(@).qc2; then $(PHENIX) image inject-minie
 COMPRESS=--compress
 # Use different Ubuntu mirror, for example 'UBUNTU_MIRROR=--mirror="https://mirror.example.com/ubuntu/ubuntu"'
 UBUNTU_MIRROR=
+# Use a specific Kali mirror instead of the http.kali.org redirector (kali, kali-harmonie, kali-purple),
+# for example 'KALI_MIRROR=--mirror=http://mirrors.ocf.berkeley.edu/kali'
+KALI_MIRROR=
 # tmp dir with plenty of space to use for vyos miniccc injection
 # override with env var if needed
 VYOSTMP?=$(WORKDIR)/vyostmp/
@@ -44,7 +47,7 @@ bookworm:
 kali:
 	@$(CHECK_IMAGE)
 	@$(CHECK_TAR)
-	@$(PHENIX) image create -P kali-tools-top10 -r kali-rolling -v mingui -s 80G $(COMPRESS) $(@)
+	@$(PHENIX) image create -P kali-tools-top10 -r kali-rolling -v mingui -s 80G $(KALI_MIRROR) $(COMPRESS) $(@)
 	@$(PHENIX_IMAGE_BUILD)
 	@$(INJECT_MINICCC)
 
@@ -52,7 +55,7 @@ kali:
 kali-harmonie:
 	@$(CHECK_IMAGE)
 	@$(CHECK_TAR)
-	@$(PHENIX) image create -l main,non-free,contrib -r kali-rolling -v minbase -s 50G $(COMPRESS) $(@)
+	@$(PHENIX) image create -l main,non-free,contrib -r kali-rolling -v minbase -s 50G $(KALI_MIRROR) $(COMPRESS) $(@)
 	@$(PHENIX_IMAGE_BUILD)
 	@$(INJECT_MINICCC)
 
@@ -68,7 +71,7 @@ kali-purple:
 	@$(CHECK_IMAGE)
 	@$(CHECK_TAR)
 	@python3 -I -c 'import os,shlex,sys; sys.stdout.write("#!/bin/sh\n" + "".join("%s=%s\n" % (k, shlex.quote(os.environ.get(k, ""))) for k in ("PARSEUS_REPO","PARSEUS_REF","PARSEUS_INTEGRATIONS")) + open(sys.argv[1]).read().split("\n", 1)[1])' $(WORKDIR)/scripts/kali-purple.sh > $(KALI_PURPLE_SCRIPT)
-	@$(PHENIX) image create -P kali-linux-headless $(if $(PARSEUS_OFFLINE),-O $(WORKDIR)/overlays/parseus-bundle) -T $(KALI_PURPLE_SCRIPT) -r kali-rolling -v mingui -s 80G $(COMPRESS) $(@)
+	@$(PHENIX) image create -P kali-linux-headless $(if $(PARSEUS_OFFLINE),-O $(WORKDIR)/overlays/parseus-bundle) -T $(KALI_PURPLE_SCRIPT) -r kali-rolling -v mingui -s 80G $(KALI_MIRROR) $(COMPRESS) $(@)
 	@$(PHENIX_IMAGE_BUILD)
 	@$(INJECT_MINICCC)
 
