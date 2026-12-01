@@ -66,7 +66,7 @@ jobs:
     permissions:
       packages: write
     steps:
-      - uses: dataaxiom/ghcr-cleanup-action@d52806a0dc70b430571a37da1fde39733ffd640f # v1.2.2
+      - uses: dataaxiom/ghcr-cleanup-action@v1.2.2
         with:
           older-than: 90 day
           # hard-code repo name because GitHub Actions doesn't provide a clean way to get JUST the repo name

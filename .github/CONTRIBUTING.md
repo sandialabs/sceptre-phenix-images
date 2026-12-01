@@ -155,14 +155,34 @@ prek run --all-files
 
 ## Updating Actions
 
-To update the pinned versions of Actions in the GitHub Workflows:
+The GitHub Workflows refer to each action by a full version tag, such as `actions/checkout@v7.0.1`. The lockfile, [`.github/workflows/actions.lock`](workflows/actions.lock), records the commit of each action and of the actions that it uses. GitHub Actions runs only the recorded commits. See [Workflow dependency lockfiles](https://docs.github.com/en/actions/concepts/security/workflow-dependency-lockfiles) for more information.
 
-1. Change the version comment, e.g. `# v4` to `# v7` to update an action from v4 to v7.
-1. Update the pinned hash:
+Do not edit the lockfile by hand. The [`gh actions-lock`](https://github.com/github/gh-actions-lock) extension of the [GitHub CLI](https://cli.github.com/) writes it. To install the extension, run:
+
+```bash
+gh extension install github/gh-actions-lock
+```
+
+To update the version of an action, or after you add a workflow or change a `uses:` line:
+
+1. Change the version tag in the `uses:` line, for example `@v7.0.0` to `@v7.0.1`.
+1. Update the lockfile from the root of the repository:
 
     ```bash
-    make update-actions
+    gh actions-lock
     ```
+
+1. Review the changes, then commit the lockfile together with the workflow files.
+
+To check the lockfile without changing any files, run:
+
+```bash
+gh actions-lock --verify
+```
+
+If a command reports an error, see the [troubleshooting guide](https://github.com/github/gh-actions-lock/blob/main/docs/troubleshooting.md) of the extension.
+
+The `Actions lockfile` job of the [Lint workflow](workflows/lint.yml) runs the same check for every push and every pull request.
 
 ## License
 
