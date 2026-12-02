@@ -13,11 +13,20 @@ MINICCC=`if [ -f /phenix/miniccc ]; then echo /phenix/miniccc; else echo $(WORKD
 INJECT_MINICCC=if test -f $(WORKDIR)/$(@).qc2; then $(PHENIX) image inject-miniexe $(MINICCC) $(WORKDIR)/$(@).qc2; echo "----- Injected miniccc into $(@).qc2 -----"; fi
 # To disable compression, change below to 'COMPRESS='
 COMPRESS=--compress
-# Use different Ubuntu mirror, for example 'UBUNTU_MIRROR=--mirror="https://mirror.example.com/ubuntu/ubuntu"'
+# Use a different Ubuntu mirror, for example 'UBUNTU_MIRROR=https://mirror.example.com/ubuntu/ubuntu'
 UBUNTU_MIRROR=
 # Use a specific Kali mirror instead of the http.kali.org redirector (kali, kali-harmonie, kali-purple),
-# for example 'KALI_MIRROR=--mirror=http://mirrors.ocf.berkeley.edu/kali'
+# for example 'KALI_MIRROR=http://mirrors.ocf.berkeley.edu/kali'
 KALI_MIRROR=
+# Use a specific Debian mirror instead of ftp.us.debian.org (bookworm),
+# for example 'DEBIAN_MIRROR=http://deb.debian.org/debian'
+DEBIAN_MIRROR=
+# The mirror variables take a bare URL and become phenix's --mirror flag here, or nothing when unset.
+# A value that already starts with --mirror= (the old form) still works.
+mirror_flag=$(if $(strip $(1)),--mirror=$(patsubst --mirror=%,%,$(strip $(1))))
+override UBUNTU_MIRROR := $(call mirror_flag,$(UBUNTU_MIRROR))
+override KALI_MIRROR := $(call mirror_flag,$(KALI_MIRROR))
+override DEBIAN_MIRROR := $(call mirror_flag,$(DEBIAN_MIRROR))
 # tmp dir with plenty of space to use for vyos miniccc injection
 # override with env var if needed
 VYOSTMP?=$(WORKDIR)/vyostmp/
@@ -39,7 +48,7 @@ check_clean:
 bookworm:
 	@$(CHECK_IMAGE)
 	@$(CHECK_TAR)
-	@$(PHENIX) image create -r bookworm -v mingui $(COMPRESS) $(@)
+	@$(PHENIX) image create -r bookworm -v mingui $(DEBIAN_MIRROR) $(COMPRESS) $(@)
 	@$(PHENIX_IMAGE_BUILD)
 	@$(INJECT_MINICCC)
 

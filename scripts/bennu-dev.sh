@@ -6,6 +6,8 @@ export LC_ALL=C
 export DEBIAN_FRONTEND=noninteractive
 export PIP_DISABLE_PIP_VERSION_CHECK=1
 
+# Keep the mirror the image was bootstrapped from (make UBUNTU_MIRROR=...), so a pinned mirror covers this script's packages too
+UBUNTU_MIRROR="${UBUNTU_MIRROR:-$(awk '$1 == "deb" {print $2; exit}' /etc/apt/sources.list 2>/dev/null)}"
 export UBUNTU_MIRROR="${UBUNTU_MIRROR:-"http://archive.ubuntu.com/ubuntu/"}"
 mv /etc/apt/sources.list /etc/apt/sources.list_backup
 . /etc/os-release

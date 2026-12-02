@@ -102,7 +102,7 @@ jobs:
         env:
           PARSEUS_OFFLINE: ${{ matrix.build == 'kali-purple' && '1' || '' }}
         # Use a faster Ubuntu mirror (only applies to Ubuntu-based image builds)
-        run: make ${{ matrix.build }} UBUNTU_MIRROR=--mirror=http://mirrors.edge.kernel.org/ubuntu PARSEUS_OFFLINE="$PARSEUS_OFFLINE"
+        run: make ${{ matrix.build }} UBUNTU_MIRROR=http://mirrors.edge.kernel.org/ubuntu PARSEUS_OFFLINE="$PARSEUS_OFFLINE"
 
       # Build the vyos image using custom build script
       # Using /mnt for more temp space for injecting miniccc
