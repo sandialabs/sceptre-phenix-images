@@ -1,6 +1,10 @@
-.PHONY: help check_clean bookworm kali kali-harmonie kali-purple kali-purple-bundle jammy noble bennu minirouter _minirouter_img docker-hello-world ntp vyos ubuntu-soaptools clean ot-sim lint install-dev update-actions
+.PHONY: help check_clean bookworm kali kali-harmonie kali-purple kali-purple-bundle parseus-bundle malcolm-bundle jammy noble bennu minirouter _minirouter_img docker-hello-world ntp vyos ubuntu-soaptools clean ot-sim lint install-dev update-actions
 
 .ONESHELL: # for heredoc and exit
+
+comma := ,
+empty :=
+space := $(empty) $(empty)
 
 # this addresses case of /phenix differing between host and container
 WORKDIR ?= $(CURDIR)
@@ -59,25 +63,45 @@ kali-harmonie:
 	@$(PHENIX_IMAGE_BUILD)
 	@$(INJECT_MINICCC)
 
-# Build kali-purple.qc2	-- Kali Purple + parseus + PEAT, GUI
-# PARSEUS_OFFLINE=1 bakes parseus's offline bundle (container images included) into the image so first
-# boot needs no network; stage it first with 'make kali-purple-bundle' on a docker host. Default: network install on first boot.
-# PARSEUS_REPO / PARSEUS_REF / PARSEUS_INTEGRATIONS (make vars or env) are baked, shell-quoted, into a
-# generated copy of the script, since docker exec does not carry them into the chroot build.
-export PARSEUS_REPO PARSEUS_REF PARSEUS_INTEGRATIONS
+# Build kali-purple.qc2	-- Kali Purple + Malcolm (Arkime, Zeek, Suricata, OpenSearch) + parseus (Zeek DPI) + Suricata (ET Open) + PEAT, GUI
+# Malcolm's web UI is on 443 and parseus's on PARSEUS_HTTPS_PORT (default 8443; PARSEUS_HTTP_PORT 8080).
+# The VM wants 8+ cores and 32 GB of RAM. Both stacks install on first boot. By default they fetch their
+# container images then (about 2 GB for parseus, 15 GB for Malcolm). To bake them in so first boot needs
+# no network, stage them first on a docker host with 'make kali-purple-bundle' (or parseus-bundle /
+# malcolm-bundle) and build with PARSEUS_OFFLINE=1 and/or MALCOLM_OFFLINE=1 (OFFLINE=1 sets both).
+# The Malcolm bundle adds about 7 GB to the image; CI bakes in only parseus's.
+# PARSEUS_REPO / PARSEUS_REF / PARSEUS_INTEGRATIONS / PARSEUS_HTTP_PORT / PARSEUS_HTTPS_PORT (make vars or
+# env) are baked, shell-quoted, into a generated copy of the script, since docker exec does not carry them
+# into the chroot build. PARSEUS_INTEGRATIONS defaults to zeek; 'make kali-purple PARSEUS_INTEGRATIONS='
+# leaves Zeek off. The Malcolm release is pinned in scripts/malcolm.sh.
+PARSEUS_INTEGRATIONS ?= zeek
+PARSEUS_HTTP_PORT ?= 8080
+PARSEUS_HTTPS_PORT ?= 8443
+PARSEUS_OFFLINE ?= $(OFFLINE)
+MALCOLM_OFFLINE ?= $(OFFLINE)
+export PARSEUS_REPO PARSEUS_REF PARSEUS_INTEGRATIONS PARSEUS_HTTP_PORT PARSEUS_HTTPS_PORT
 KALI_PURPLE_SCRIPT=$(WORKDIR)/scripts/kali-purple.configured.sh
+KALI_PURPLE_OVERLAYS=$(subst $(space),$(comma),$(strip $(if $(PARSEUS_OFFLINE),$(WORKDIR)/overlays/parseus-bundle) $(if $(MALCOLM_OFFLINE),$(WORKDIR)/overlays/malcolm-bundle)))
 kali-purple:
-	@if [ -n "$(PARSEUS_OFFLINE)" ] && [ ! -d "$(CURDIR)/overlays/parseus-bundle/opt/parseus-bundle" ]; then echo "\n\tPARSEUS_OFFLINE set but no bundle: run 'make kali-purple-bundle' first\n"; exit 1; fi
+	@if [ -n "$(PARSEUS_OFFLINE)" ] && [ ! -d "$(CURDIR)/overlays/parseus-bundle/opt/parseus-bundle" ]; then echo "\n\tPARSEUS_OFFLINE set but no bundle: run 'make parseus-bundle' first\n"; exit 1; fi
+	@if [ -n "$(MALCOLM_OFFLINE)" ] && [ ! -d "$(CURDIR)/overlays/malcolm-bundle/opt/malcolm-bundle" ]; then echo "\n\tMALCOLM_OFFLINE set but no bundle: run 'make malcolm-bundle' first\n"; exit 1; fi
 	@$(CHECK_IMAGE)
 	@$(CHECK_TAR)
-	@python3 -I -c 'import os,shlex,sys; sys.stdout.write("#!/bin/sh\n" + "".join("%s=%s\n" % (k, shlex.quote(os.environ.get(k, ""))) for k in ("PARSEUS_REPO","PARSEUS_REF","PARSEUS_INTEGRATIONS")) + open(sys.argv[1]).read().split("\n", 1)[1])' $(WORKDIR)/scripts/kali-purple.sh > $(KALI_PURPLE_SCRIPT)
-	@$(PHENIX) image create -P kali-linux-headless $(if $(PARSEUS_OFFLINE),-O $(WORKDIR)/overlays/parseus-bundle) -T $(KALI_PURPLE_SCRIPT) -r kali-rolling -v mingui -s 80G $(KALI_MIRROR) $(COMPRESS) $(@)
+	@python3 -I -c 'import os,shlex,sys; sys.stdout.write("#!/bin/sh\n" + "".join("%s=%s\n" % (k, shlex.quote(os.environ.get(k, ""))) for k in ("PARSEUS_REPO","PARSEUS_REF","PARSEUS_INTEGRATIONS","PARSEUS_HTTP_PORT","PARSEUS_HTTPS_PORT")) + open(sys.argv[1]).read().split("\n", 1)[1])' $(WORKDIR)/scripts/kali-purple.sh > $(KALI_PURPLE_SCRIPT)
+	@$(PHENIX) image create -P kali-linux-headless $(if $(KALI_PURPLE_OVERLAYS),-O $(KALI_PURPLE_OVERLAYS)) -T $(WORKDIR)/scripts/atomic/nsm.sh,$(WORKDIR)/scripts/malcolm.sh,$(KALI_PURPLE_SCRIPT) -r kali-rolling -v mingui -s 160G $(KALI_MIRROR) $(COMPRESS) $(@)
 	@$(PHENIX_IMAGE_BUILD)
 	@$(INJECT_MINICCC)
 
-# Stage the parseus offline bundle (~2 GB of container images, amd64 unless DOCKER_PLATFORM=linux/arm64) into overlays/parseus-bundle; needs docker, git, make, python3 >= 3.11
-kali-purple-bundle:
+# Stage both offline bundles for kali-purple; needs docker, git, make, python3 >= 3.11 and about 25 GB free
+kali-purple-bundle: parseus-bundle malcolm-bundle
+
+# Stage the parseus offline bundle (~2 GB of container images, amd64 unless DOCKER_PLATFORM=linux/arm64) into overlays/parseus-bundle
+parseus-bundle:
 	@$(CURDIR)/scripts/parseus-bundle.sh $(CURDIR)/overlays/parseus-bundle
+
+# Stage the Malcolm offline bundle (source plus ~7 GB of container images, amd64 unless DOCKER_PLATFORM=linux/arm64) into overlays/malcolm-bundle
+malcolm-bundle:
+	@$(CURDIR)/scripts/malcolm-bundle.sh $(CURDIR)/overlays/malcolm-bundle
 
 # Build jammy.qc2		-- Ubuntu Jammy, GUI
 jammy:

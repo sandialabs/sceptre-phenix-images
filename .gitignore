@@ -50,3 +50,4 @@ cursor_mcp.json
 .windsurfrules
 scripts/kali-purple.configured.sh
 overlays/parseus-bundle
+overlays/malcolm-bundle
