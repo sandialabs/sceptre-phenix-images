@@ -67,15 +67,15 @@ PEAT_MAN_SHA256="${PEAT_MAN_SHA256:-5781b2b0640ce315c32e302ace6cc7e3a3d819864b3d
 PEAT_URL="https://github.com/sandialabs/PEAT/releases/download/$PEAT_VERSION"
 PEAT_TMP=$(mktemp -d)
 if [ "$(uname -m)" = x86_64 ]; then
-  curl -fsSL -o "$PEAT_TMP/peat.tgz" "$PEAT_URL/peat_linux_$PEAT_VERSION.tgz"
+  curl -fsSL --retry 3 -o "$PEAT_TMP/peat.tgz" "$PEAT_URL/peat_linux_$PEAT_VERSION.tgz"
   echo "$PEAT_SHA256  $PEAT_TMP/peat.tgz" | sha256sum -c -
   tar -xzf "$PEAT_TMP/peat.tgz" -C "$PEAT_TMP"
   install -m 0755 "$PEAT_TMP/peat_linux/peat" /usr/local/bin/peat
   install -D -m 0644 "$PEAT_TMP/peat_linux/peat.1" /usr/local/share/man/man1/peat.1
 else
   apt-get install -y python3.13-venv
-  curl -fsSL -o "$PEAT_TMP/$PEAT_WHEEL" "$PEAT_URL/$PEAT_WHEEL"
-  curl -fsSL -o "$PEAT_TMP/peat.1" "$PEAT_URL/peat.1"
+  curl -fsSL --retry 3 -o "$PEAT_TMP/$PEAT_WHEEL" "$PEAT_URL/$PEAT_WHEEL"
+  curl -fsSL --retry 3 -o "$PEAT_TMP/peat.1" "$PEAT_URL/peat.1"
   printf '%s  %s\n%s  %s\n' "$PEAT_WHEEL_SHA256" "$PEAT_TMP/$PEAT_WHEEL" "$PEAT_MAN_SHA256" "$PEAT_TMP/peat.1" | sha256sum -c -
   rm -rf /opt/peat
   python3.13 -m venv /opt/peat

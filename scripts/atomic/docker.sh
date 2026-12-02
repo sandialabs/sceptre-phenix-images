@@ -11,7 +11,7 @@ export DEBIAN_FRONTEND=noninteractive
 if ! command -v curl >/dev/null 2>&1; then
     apt-get update && apt-get install -y curl
 fi
-curl -fsSL get.docker.com | bash
+curl -fsSL --retry 3 get.docker.com | bash
 sed -i -e 's/ulimit -Hn/ulimit -n/g' /etc/init.d/docker # Fix from https://forums.docker.com/t/etc-init-d-docker-62-ulimit-error-setting-limit-invalid-argument-problem/139424
 DOCKER_RAMDISK=true /etc/init.d/docker start
 # Wait for docker socket to be available
