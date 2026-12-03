@@ -176,6 +176,7 @@ the Makefile are shown below.
 | **_Target_** | **_OS / Release_** | **_Includes_** | **_Notes_** | **_GUI?_** |
 | ------------ | ------------------ | -------------- | ----------- | ---------- |
 | bennu | Ubuntu / jammy | Bennu, Brash | Official SCEPTRE image used for running bennu in experiments (includes brash shell) | :x: |
+| bennu-resolute | Ubuntu / resolute | Bennu, Brash | The bennu image on Ubuntu 26.04, from the bennu release's `_ubuntu26.04` debs; time sync is ntpsec, reading the `/etc/ntp.conf` phenix injects | :x: |
 | docker-hello-world | Ubuntu / noble | Docker | Shows how you can run a service (dockerd) inside the chroot image build environment | :x: |
 | ntp | Ubuntu / noble | [chrony](https://chrony-project.org/doc/latest/chronyd.html) - network time protocol server | | :x: |
 | vyos | VyOS / rolling | [VyOS](https://docs.vyos.io/en/latest/) | Open-source enterprise-grade router platform | :x: |
@@ -185,6 +186,7 @@ the Makefile are shown below.
 | kali-purple | Kali / kali-rolling | Kali Purple theme/menu, Suricata, Docker, [parseus](https://github.com/sandialabs/parseus), [PEAT](https://github.com/sandialabs/PEAT) (GPL-3.0, `/usr/local/bin/peat`: the release binary on x86_64, the release wheel in a Python 3.13 venv on arm64) | parseus installs on first boot: from a baked-in offline bundle with no network when built with `make kali-purple-bundle && make kali-purple PARSEUS_OFFLINE=1` (adds about 2 GB compressed of container images; amd64 by default, `DOCKER_PLATFORM=linux/arm64` for an arm64 image), otherwise by building/pulling images (needs network; retried with backoff until it succeeds); PEAT is installed at build time; `make kali-purple` builds x86_64 (phenix's image builder targets amd64), and `scripts/kali-purple.sh` also runs in arm64 builds; 80G disk | :white_check_mark: |
 | OT-Sim | Ubuntu / focal | OT-Sim, PandaPower, pyOpenDNP3, HELICS | Ubuntu image for OT-SIM and Panda Power projects | :x: |
 | bennu-dev | Ubuntu / jammy | Bennu, Brash, VS Code, xrdp, Remmina, GNOME Web, Wireshark, Nmap | A modified version of the bennu image used for developing and troubleshooting bennu mid-experiment | :white_check_mark: |
+| bennu-dev-resolute | Ubuntu / resolute | Bennu, Brash, VS Code, xrdp, Remmina, GNOME Web, Wireshark, Nmap | The bennu-dev image on Ubuntu 26.04 | :white_check_mark: |
 
 ## Contributing
 

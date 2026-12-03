@@ -7,13 +7,33 @@ export DEBIAN_FRONTEND=noninteractive
 export PIP_DISABLE_PIP_VERSION_CHECK=1
 
 export UBUNTU_MIRROR="${UBUNTU_MIRROR:-"http://archive.ubuntu.com/ubuntu/"}"
-mv /etc/apt/sources.list /etc/apt/sources.list_backup
+[ ! -f /etc/apt/sources.list ] || mv /etc/apt/sources.list /etc/apt/sources.list_backup
+# 24.04+ may list the same archive in deb822 form, which would clash with the list below
+[ ! -f /etc/apt/sources.list.d/ubuntu.sources ] || mv /etc/apt/sources.list.d/ubuntu.sources /etc/apt/ubuntu.sources_backup
 . /etc/os-release
 cat <<EOF >> /etc/apt/sources.list
 deb [arch=amd64 trusted=yes] ${UBUNTU_MIRROR} ${VERSION_CODENAME} main restricted universe multiverse
 deb [arch=amd64 trusted=yes] ${UBUNTU_MIRROR} ${VERSION_CODENAME}-updates main restricted universe multiverse
 deb [arch=amd64 trusted=yes] ${UBUNTU_MIRROR} ${VERSION_CODENAME}-security main restricted universe multiverse
 EOF
+
+# Ubuntu 26.04 (resolute) differences from 22.04 (jammy):
+# - the bennu release's unsuffixed debs are built for 22.04; 26.04 has its own, suffixed _ubuntu26.04
+# - ntp is gone; ntpsec replaces it (and reads /etc/ntpsec/ntp.conf, see below)
+# - pip refuses the system Python (PEP 668) and cannot upgrade apt's Python packages,
+#   and CMake 4 needs a policy floor to build pyhelics
+BENNU_RELEASE_URL="${BENNU_RELEASE_URL:-"https://github.com/sandialabs/sceptre-bennu/releases/latest/download"}"
+if [ "$VERSION_ID" = "22.04" ]; then
+    DEB_SUFFIX=""
+    NTP=ntp
+else
+    DEB_SUFFIX="_ubuntu${VERSION_ID}"
+    NTP=ntpsec
+    # pip cannot upgrade apt's Python packages (no RECORD file), so install beside them
+    export PIP_IGNORE_INSTALLED=1
+fi
+export PIP_BREAK_SYSTEM_PACKAGES=1
+export CMAKE_POLICY_VERSION_MINIMUM=3.5
 
 # Default directory for bennu source code to be located.
 export BENNU_DIR="${BENNU_DIR:-"/root/Desktop/bennu"}"
@@ -75,7 +95,7 @@ PACKAGES="$PACKAGES code"
 # additional tools
 # NOTE: the phenix ntp app by default will configure ntp on clients by injecting /etc/ntp.conf
 # However, ntp isn't installed by default anymore on ubuntu. Therefore, we install it here.
-PACKAGES="$PACKAGES collectd ftp pv python3-setuptools python3-twisted python3-wheel python3-ipython socat tcpdump tmux telnet vsftpd nano vim jq ntp libusb-1.0-0 unzip libssl3 xrdp xorgxrdp remmina remmina-plugin-rdp remmina-plugin-secret epiphany-browser"
+PACKAGES="$PACKAGES collectd ftp pv python3-setuptools python3-twisted python3-wheel python3-ipython socat tcpdump tmux telnet vsftpd nano vim jq $NTP libusb-1.0-0 unzip libssl3 xrdp xorgxrdp remmina remmina-plugin-rdp remmina-plugin-secret epiphany-browser"
 
 $APT_INSTALL $PACKAGES
 
@@ -141,13 +161,13 @@ git clone https://github.com/sandialabs/sceptre-bennu.git $BENNU_DIR
 cd $BENNU_DIR/src/pybennu/
 # OPTIONAL: Compile helics from source
 # make helics-install
-wget https://github.com/sandialabs/sceptre-bennu/releases/latest/download/helics_3.6.1-1_amd64.deb -O /tmp/helics.deb
+wget "${BENNU_RELEASE_URL}/helics_3.6.1-1_amd64${DEB_SUFFIX}.deb" -O /tmp/helics.deb
 apt-get install -y /tmp/helics.deb
 rm -f /tmp/helics.deb
 
 # OPTIONAL: Compile libzmq from source
 # make libzmq-install
-wget https://github.com/sandialabs/sceptre-bennu/releases/latest/download/libzmq_4.3.4-1_amd64.deb -O /tmp/libzmq.deb
+wget "${BENNU_RELEASE_URL}/libzmq_4.3.5-1_amd64${DEB_SUFFIX}.deb" -O /tmp/libzmq.deb
 apt-get install -y /tmp/libzmq.deb
 rm -f /tmp/libzmq.deb
 
@@ -216,8 +236,16 @@ echo "sceptre:sceptre" | chpasswd
 # The ntp phenix app assumes ntpd, can't differentate when to use timesyncd
 # Therefore, for compatibility use the "old" way of ntpd instead.
 # https://serverfault.com/a/1016367
-systemctl disable systemd-timesyncd
-systemctl enable ntp
+# ntpsec conflicts with (and removes) systemd-timesyncd, so it may not be there to disable.
+systemctl disable systemd-timesyncd || true
+systemctl enable "$NTP"
+# phenix injects /etc/ntp.conf, where ntpd reads it; point ntpsec at the same file.
+if [ "$NTP" = ntpsec ]; then
+    mv /etc/ntpsec/ntp.conf /etc/ntp.conf
+    ln -s /etc/ntp.conf /etc/ntpsec/ntp.conf
+    mkdir -p /var/lib/ntp
+    chown ntpsec:ntpsec /var/lib/ntp
+fi
 
 # Make ssh listen on all addresses (including localhost)
 # so that it works with phenix tunnler out of the box

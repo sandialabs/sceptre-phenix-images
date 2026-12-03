@@ -53,13 +53,15 @@ jobs:
             jammy,
             noble,
             bennu,
+            bennu-resolute,
             docker-hello-world,
             ntp,
             vyos,
             minirouter,
             ubuntu-soaptools,
             ot-sim,
-            bennu-dev
+            bennu-dev,
+            bennu-dev-resolute
           ]
     name: Delete Untagged Images
     runs-on: ubuntu-latest

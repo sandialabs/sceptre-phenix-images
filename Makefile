@@ -1,4 +1,4 @@
-.PHONY: help check_clean bookworm kali kali-harmonie kali-purple kali-purple-bundle jammy noble bennu minirouter _minirouter_img docker-hello-world ntp vyos ubuntu-soaptools clean ot-sim lint install-dev
+.PHONY: help check_clean bookworm kali kali-harmonie kali-purple kali-purple-bundle jammy noble bennu bennu-resolute bennu-dev-resolute minirouter _minirouter_img docker-hello-world ntp vyos ubuntu-soaptools clean ot-sim lint install-dev
 
 .ONESHELL: # for heredoc and exit
 
@@ -104,6 +104,14 @@ bennu:
 	@$(PHENIX_IMAGE_BUILD)
 	@$(INJECT_MINICCC)
 
+# Build bennu-resolute.qc2		-- Ubuntu Resolute (26.04), bennu, brash
+bennu-resolute:
+	@$(CHECK_IMAGE)
+	@$(CHECK_TAR)
+	@$(PHENIX) image create -r resolute -O $(WORKDIR)/overlays/bennu,$(WORKDIR)/overlays/brash -T $(WORKDIR)/scripts/bennu.sh $(UBUNTU_MIRROR) $(COMPRESS) $(@)
+	@$(PHENIX_IMAGE_BUILD)
+	@$(INJECT_MINICCC)
+
 # Build docker-hello-world.qc2	-- Ubuntu Noble, Docker hello-world
 docker-hello-world:
 	@$(CHECK_IMAGE)
@@ -165,6 +173,14 @@ bennu-dev:
 	@$(CHECK_IMAGE)
 	@$(CHECK_TAR)
 	@$(PHENIX) image create --size 32G -r jammy -v mingui -O $(WORKDIR)/overlays/bennu-dev,$(WORKDIR)/overlays/bennu,$(WORKDIR)/overlays/brash -T $(WORKDIR)/scripts/bennu-dev.sh $(BENNU_DIR) $(UBUNTU_MIRROR) $(COMPRESS) $(@)
+	@$(PHENIX_IMAGE_BUILD)
+	@$(INJECT_MINICCC)
+
+# Build bennu-dev-resolute.qc2		-- Ubuntu Resolute (26.04), bennu-dev, bennu, brash, GUI
+bennu-dev-resolute:
+	@$(CHECK_IMAGE)
+	@$(CHECK_TAR)
+	@$(PHENIX) image create --size 32G -r resolute -v mingui -O $(WORKDIR)/overlays/bennu-dev,$(WORKDIR)/overlays/bennu,$(WORKDIR)/overlays/brash -T $(WORKDIR)/scripts/bennu-dev.sh $(BENNU_DIR) $(UBUNTU_MIRROR) $(COMPRESS) $(@)
 	@$(PHENIX_IMAGE_BUILD)
 	@$(INJECT_MINICCC)
 
