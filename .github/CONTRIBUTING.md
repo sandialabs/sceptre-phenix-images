@@ -157,6 +157,8 @@ prek run --all-files
 
 The GitHub Workflows refer to each action by a full version tag, such as `actions/checkout@v7.0.1`. The lockfile, [`.github/workflows/actions.lock`](workflows/actions.lock), records the commit of each action and of the actions that it uses. GitHub Actions runs only the recorded commits. See [Workflow dependency lockfiles](https://docs.github.com/en/actions/concepts/security/workflow-dependency-lockfiles) for more information.
 
+Each job starts with the [Harden Runner](https://github.com/step-security/harden-runner) action in audit mode. It records the network connections of the job. In audit mode it blocks only the domains on the StepSecurity global block list. Add it as the first step of each new job.
+
 Do not edit the lockfile by hand. The [`gh actions-lock`](https://github.com/github/gh-actions-lock) extension of the [GitHub CLI](https://cli.github.com/) writes it. To install the extension, run:
 
 ```bash

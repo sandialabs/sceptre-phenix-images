@@ -15,6 +15,10 @@ jobs:
     permissions:
       contents: write
     steps:
+      - name: Harden Runner
+        uses: step-security/harden-runner@v2.24.0
+        with:
+          egress-policy: audit
       # Delete every release (including drafts and prereleases) published
       # more than KEEP_DAYS days ago, along with its tag. Drafts have no
       # published_at, so they fall back to created_at, which is the date of
@@ -66,6 +70,10 @@ jobs:
     permissions:
       packages: write
     steps:
+      - name: Harden Runner
+        uses: step-security/harden-runner@v2.24.0
+        with:
+          egress-policy: audit
       - uses: dataaxiom/ghcr-cleanup-action@v1.2.2
         with:
           older-than: 90 day
