@@ -4,8 +4,9 @@
 # Run on a host WITH a docker daemon (the image build is a chroot and has none); `make kali-purple-bundle`
 # calls this. Output: <overlay-dir>/opt/parseus-bundle/ (git-ignored, ~2 GB gzipped).
 #
-# The bundle holds what compose.images.yaml at PARSEUS_REF lists (the base stack); in offline mode the image
-# build ignores PARSEUS_REPO/PARSEUS_REF (BUNDLE_SOURCE records them) and integrations are untested offline.
+# The bundle holds what compose.images.yaml at PARSEUS_REF lists: the base stack and, from parseus
+# v2026.12.01, the Zeek integration's parseus-zeek image. In offline mode the image build ignores
+# PARSEUS_REPO/PARSEUS_REF (BUNDLE_SOURCE records them).
 #
 # usage: parseus-bundle.sh <overlay-dir>
 # env:   PARSEUS_REPO, PARSEUS_REF  same defaults as kali-purple.sh; the bundle is pinned to this ref

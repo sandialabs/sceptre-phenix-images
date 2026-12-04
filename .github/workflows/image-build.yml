@@ -92,9 +92,11 @@ jobs:
       # Put the parseus offline bundle in the kali-purple image, so that parseus
       # installs at first boot with no network. Without the bundle, the install
       # needs internet access, which an isolated experiment does not have.
+      # Malcolm's images (about 7 GB) stay out of the published image: it pulls
+      # them at first boot, or a local build bakes them in with MALCOLM_OFFLINE=1.
       - name: stage the parseus offline bundle
         if: ${{ matrix.build == 'kali-purple' }}
-        run: make kali-purple-bundle
+        run: make parseus-bundle
 
       # Build the non-vyos images using phenix
       - name: ${{ matrix.build }} image build
