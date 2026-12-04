@@ -64,7 +64,7 @@ kali:
 kali-harmonie:
 	@$(CHECK_IMAGE)
 	@$(CHECK_TAR)
-	@$(PHENIX) image create -l main,non-free,contrib -r kali-rolling -v minbase -s 50G $(KALI_MIRROR) $(COMPRESS) $(@)
+	@$(PHENIX) image create -l main,non-free,contrib -T $(WORKDIR)/scripts/kali-harmonie.sh -r kali-rolling -v minbase -s 50G $(KALI_MIRROR) $(COMPRESS) $(@)
 	@$(PHENIX_IMAGE_BUILD)
 	@$(INJECT_MINICCC)
 
