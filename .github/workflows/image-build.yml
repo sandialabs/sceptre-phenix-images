@@ -42,6 +42,10 @@ jobs:
       contents: write
       packages: write
     steps:
+      - name: Harden Runner
+        uses: step-security/harden-runner@v2.24.0
+        with:
+          egress-policy: audit
       # Checkout repository code
       - uses: actions/checkout@v7.0.1
         with:
@@ -158,6 +162,10 @@ jobs:
       contents: read
       packages: write
     steps:
+      - name: Harden Runner
+        uses: step-security/harden-runner@v2.24.0
+        with:
+          egress-policy: audit
       # Get current date for tagging
       - name: Get current date
         id: date
@@ -181,6 +189,10 @@ jobs:
     permissions:
       contents: write
     steps:
+      - name: Harden Runner
+        uses: step-security/harden-runner@v2.24.0
+        with:
+          egress-policy: audit
       # Create a GitHub release with notes and usage instructions
       - name: create release
         env:
