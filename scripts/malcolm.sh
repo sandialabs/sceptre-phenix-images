@@ -20,7 +20,7 @@
 # Without it the user is admin with a random password, saved in /root/malcolm-admin-password.
 #
 # ICS: Malcolm's Zeek image ships CISA's ICSNPP parsers (Modbus, DNP3, EtherNet/IP, BACnet, S7comm,
-# OPC UA, PROFINET and more); its local.zeek loads them unless ZEEK_DISABLE_ICS_ALL is set. First boot
+# OPC UA, PROFINET, ICCP/TASE.2, SLMP and more); its local.zeek loads them unless ZEEK_DISABLE_ICS_ALL is set. First boot
 # turns them on explicitly (MALCOLM_ICS, default true) along with Zeek's port-based guesses for ICS
 # protocols it has no parser for (MALCOLM_ICS_BEST_GUESS, default true), makes sure Malcolm's zeek.env
 # says so, and `ics-parsers-check` shows what each Zeek on the VM has loaded.
@@ -31,8 +31,8 @@ export DEBIAN_FRONTEND=noninteractive
 
 # Bump the tag and its commit together.
 MALCOLM_REPO="${MALCOLM_REPO:-https://github.com/idaholab/Malcolm.git}"
-MALCOLM_REF="${MALCOLM_REF:-v26.10.0}"
-MALCOLM_COMMIT="${MALCOLM_COMMIT:-36bb3a61217b8555bb9fe8918acd3b45927a5458}"
+MALCOLM_REF="${MALCOLM_REF:-v26.12.0}"
+MALCOLM_COMMIT="${MALCOLM_COMMIT:-6a897d3eca92289235046fc04eddbf6ca38fdc3d}"
 MALCOLM_DIR=/opt/malcolm
 MALCOLM_USER=malcolm
 MALCOLM_BUNDLE=/opt/malcolm-bundle
