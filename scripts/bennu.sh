@@ -43,7 +43,7 @@ wget https://github.com/sandialabs/sceptre-bennu/releases/latest/download/helics
 apt-get install -y /tmp/helics.deb
 rm -f /tmp/helics.deb
 
-wget https://github.com/sandialabs/sceptre-bennu/releases/latest/download/libzmq_4.3.4-1_amd64.deb -O /tmp/libzmq.deb
+wget https://github.com/sandialabs/sceptre-bennu/releases/latest/download/libzmq_4.3.5-1_amd64.deb -O /tmp/libzmq.deb
 apt-get install -y /tmp/libzmq.deb
 rm -f /tmp/libzmq.deb
 
