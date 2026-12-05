@@ -24,7 +24,6 @@ jobs:
           [
             bookworm,
             kali,
-            kali-harmonie,
             kali-purple,
             jammy,
             noble,
@@ -135,7 +134,6 @@ jobs:
           [
             bookworm,
             kali,
-            kali-harmonie,
             kali-purple,
             jammy,
             noble,

@@ -1,4 +1,4 @@
-.PHONY: help check_clean bookworm kali kali-harmonie kali-purple kali-purple-bundle parseus-bundle malcolm-bundle jammy noble bennu minirouter _minirouter_img docker-hello-world ntp vyos ubuntu-soaptools clean ot-sim lint install-dev
+.PHONY: help check_clean bookworm kali kali-purple kali-purple-bundle parseus-bundle malcolm-bundle jammy noble bennu minirouter _minirouter_img docker-hello-world ntp vyos ubuntu-soaptools clean ot-sim lint install-dev
 
 .ONESHELL: # for heredoc and exit
 
@@ -19,7 +19,7 @@ INJECT_MINICCC=if test -f $(WORKDIR)/$(@).qc2; then $(PHENIX) image inject-minie
 COMPRESS=--compress
 # Use different Ubuntu mirror, for example 'UBUNTU_MIRROR=--mirror="https://mirror.example.com/ubuntu/ubuntu"'
 UBUNTU_MIRROR=
-# Use a specific Kali mirror instead of the http.kali.org redirector (kali, kali-harmonie, kali-purple),
+# Use a specific Kali mirror instead of the http.kali.org redirector (kali, kali-purple),
 # for example 'KALI_MIRROR=--mirror=http://mirrors.ocf.berkeley.edu/kali'
 KALI_MIRROR=
 # tmp dir with plenty of space to use for vyos miniccc injection
@@ -51,15 +51,7 @@ bookworm:
 kali:
 	@$(CHECK_IMAGE)
 	@$(CHECK_TAR)
-	@$(PHENIX) image create -P kali-tools-top10 -r kali-rolling -v mingui -s 80G $(KALI_MIRROR) $(COMPRESS) $(@)
-	@$(PHENIX_IMAGE_BUILD)
-	@$(INJECT_MINICCC)
-
-# Build kali-harmonie.qc2	-- Kali for HARMONIE-SPS LDRD, GUI
-kali-harmonie:
-	@$(CHECK_IMAGE)
-	@$(CHECK_TAR)
-	@$(PHENIX) image create -l main,non-free,contrib -r kali-rolling -v minbase -s 50G $(KALI_MIRROR) $(COMPRESS) $(@)
+	@$(PHENIX) image create -P kali-tools-top10 -T $(WORKDIR)/scripts/kali.sh -r kali-rolling -v mingui -s 80G $(KALI_MIRROR) $(COMPRESS) $(@)
 	@$(PHENIX_IMAGE_BUILD)
 	@$(INJECT_MINICCC)
 
