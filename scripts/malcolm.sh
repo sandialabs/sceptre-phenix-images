@@ -19,7 +19,7 @@
 # Login: the phenix nsm app sets MALCOLM_ADMIN_USER / MALCOLM_ADMIN_PASSWORD in /etc/phenix/nsm.env.
 # Without it the user is admin with a random password, saved in /root/malcolm-admin-password.
 #
-# ICS: Malcolm's Zeek image ships CISA's ICSNPP parsers (Modbus, DNP3, EtherNet/IP, BACnet, S7comm,
+# ICS: Malcolm's Zeek image ships CISA's ICSNPP parsers (Modbus, DNP3, EtherNet/IP, BACnet, S7comm, ICCP/TASE.2, SLMP,
 # OPC UA, PROFINET and more); its local.zeek loads them unless ZEEK_DISABLE_ICS_ALL is set. First boot
 # turns them on explicitly (MALCOLM_ICS, default true) along with Zeek's port-based guesses for ICS
 # protocols it has no parser for (MALCOLM_ICS_BEST_GUESS, default true), makes sure Malcolm's zeek.env
@@ -31,8 +31,8 @@ export DEBIAN_FRONTEND=noninteractive
 
 # Bump the tag and its commit together.
 MALCOLM_REPO="${MALCOLM_REPO:-https://github.com/idaholab/Malcolm.git}"
-MALCOLM_REF="${MALCOLM_REF:-v26.10.0}"
-MALCOLM_COMMIT="${MALCOLM_COMMIT:-36bb3a61217b8555bb9fe8918acd3b45927a5458}"
+MALCOLM_REF="${MALCOLM_REF:-v26.12.0}"
+MALCOLM_COMMIT="${MALCOLM_COMMIT:-ca98411168dbeed811adaf25e3425aa486ce9989}"
 MALCOLM_DIR=/opt/malcolm
 MALCOLM_USER=malcolm
 MALCOLM_BUNDLE=/opt/malcolm-bundle
