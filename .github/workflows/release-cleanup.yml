@@ -47,17 +47,17 @@ jobs:
       matrix:
         build:
           [
-            bookworm,
+            trixie,
             kali,
             jammy,
             noble,
+            resolute,
             bennu,
             docker-hello-world,
             ntp,
             vyos,
             minirouter,
             ubuntu-soaptools,
-            ot-sim,
             bennu-dev
           ]
     name: Delete Untagged Images
