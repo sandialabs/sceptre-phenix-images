@@ -1,4 +1,4 @@
-.PHONY: help check_clean bookworm kali kali-purple kali-purple-bundle parseus-bundle malcolm-bundle jammy noble bennu minirouter _minirouter_img docker-hello-world ntp vyos ubuntu-soaptools clean ot-sim lint install-dev
+.PHONY: help check_clean trixie kali kali-purple kali-purple-bundle parseus-bundle malcolm-bundle jammy noble resolute bennu minirouter _minirouter_img docker-hello-world ntp vyos ubuntu-soaptools clean lint install-dev
 
 .ONESHELL: # for heredoc and exit
 
@@ -39,11 +39,11 @@ check_clean:
 ## --------------------------------------- Vanilla image builds ---------------------------------------
 ##
 
-# Build bookworm.qc2	-- Debian Bookworm, GUI
-bookworm:
+# Build trixie.qc2		-- Debian Trixie, GUI, Firefox ESR
+trixie:
 	@$(CHECK_IMAGE)
 	@$(CHECK_TAR)
-	@$(PHENIX) image create -r bookworm -v mingui $(COMPRESS) $(@)
+	@$(PHENIX) image create -P firefox-esr -r trixie -v mingui $(COMPRESS) $(@)
 	@$(PHENIX_IMAGE_BUILD)
 	@$(INJECT_MINICCC)
 
@@ -103,11 +103,19 @@ jammy:
 	@$(PHENIX_IMAGE_BUILD)
 	@$(INJECT_MINICCC)
 
-# Build noble.qc2		-- Ubuntu Noble, GUI
+# Build noble.qc2		-- Ubuntu Noble, GUI, Epiphany
 noble:
 	@$(CHECK_IMAGE)
 	@$(CHECK_TAR)
-	@$(PHENIX) image create -r noble -v mingui $(UBUNTU_MIRROR) $(COMPRESS) $(@)
+	@$(PHENIX) image create -P epiphany-browser -r noble -v mingui $(UBUNTU_MIRROR) $(COMPRESS) $(@)
+	@$(PHENIX_IMAGE_BUILD)
+	@$(INJECT_MINICCC)
+
+# Build resolute.qc2		-- Ubuntu Resolute, GUI, Epiphany
+resolute:
+	@$(CHECK_IMAGE)
+	@$(CHECK_TAR)
+	@$(PHENIX) image create -P epiphany-browser -r resolute -v mingui $(UBUNTU_MIRROR) $(COMPRESS) $(@)
 	@$(PHENIX_IMAGE_BUILD)
 	@$(INJECT_MINICCC)
 
@@ -129,14 +137,6 @@ docker-hello-world:
 	@$(CHECK_TAR)
 	@$(PHENIX) image create -T $(WORKDIR)/scripts/atomic/docker.sh $(UBUNTU_MIRROR) $(COMPRESS) $(@)
 	@$(PHENIX_IMAGE_BUILD)
-
-# Build ot-sim.qc2          -- Ubuntu Focal, OTSim, Pandas, 
-ot-sim:
-	@$(CHECK_IMAGE)
-	@$(CHECK_TAR)
-	@$(PHENIX) image create -r focal -T $(WORKDIR)/scripts/ot-sim.sh $(UBUNTU_MIRROR) $(COMPRESS) $(@)
-	@$(PHENIX_IMAGE_BUILD)
-	@$(INJECT_MINICCC)
 
 # Build ntp.qc2			-- Ubuntu Noble, chrony
 ntp:

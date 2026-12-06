@@ -22,18 +22,18 @@ jobs:
       matrix:
         build:
           [
-            bookworm,
+            trixie,
             kali,
             kali-purple,
             jammy,
             noble,
+            resolute,
             bennu,
             docker-hello-world,
             ntp,
             vyos,
             minirouter,
             ubuntu-soaptools,
-            ot-sim,
             bennu-dev
           ]
     runs-on: ubuntu-latest
@@ -132,18 +132,18 @@ jobs:
       matrix:
         build:
           [
-            bookworm,
+            trixie,
             kali,
             kali-purple,
             jammy,
             noble,
+            resolute,
             bennu,
             docker-hello-world,
             ntp,
             vyos,
             minirouter,
             ubuntu-soaptools,
-            ot-sim,
             bennu-dev
           ]
     # Only run on main branch for scheduled or manual workflow_dispatch events

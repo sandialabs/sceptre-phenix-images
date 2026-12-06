@@ -166,10 +166,11 @@ the Makefile are shown below.
 
 | **_Target_** | **_OS / Release_**  | **_Includes_** | **_Notes_** | **_GUI?_** |
 | ------------ | ------------------- | -------------- | ----------- | ---------- |
-| bookworm | Debian / bookworm | | | :white_check_mark: |
+| trixie | Debian / trixie | `firefox-esr` | | :white_check_mark: |
 | kali | Kali / kali-rolling | `kali-tools-top10`, Scapy, pybind11, HELICS, pyOpenDNP3, elasticsearch-py | Includes Python/ICS tools and configures `ntpsec` for `/etc/ntp.conf`. | :white_check_mark: |
 | jammy | Ubuntu / jammy | | | :white_check_mark: |
-| noble | Ubuntu / noble | | | :white_check_mark: |
+| noble | Ubuntu / noble | `epiphany-browser` | | :white_check_mark: |
+| resolute | Ubuntu / resolute | `epiphany-browser` | | :white_check_mark: |
 
 ## Experiment Linux Images
 
@@ -182,8 +183,12 @@ the Makefile are shown below.
 | minirouter | Ubuntu / noble | miniccc/minirouter | Minimega-based router | :x: |
 | soaptools | Ubuntu / jammy | filebeat,zeek,msf | preconfigured image for the [soap-hil topology](https://github.com/sandialabs/sceptre-phenix-topologies/tree/main/soap-hil) | :white_check_mark:  |
 | kali-purple | Kali / kali-rolling | Kali Purple, [Malcolm](https://github.com/idaholab/Malcolm) v26.12.0, Suricata, Docker, [parseus](https://github.com/sandialabs/parseus), [PEAT](https://github.com/sandialabs/PEAT) | Malcolm is on port 443 and parseus on 8443. Both install on first boot. See `scripts/kali-purple.sh` for options. 8+ cores, 32 GB RAM, 160G disk | :white_check_mark: |
-| OT-Sim | Ubuntu / focal | OT-Sim, PandaPower, pyOpenDNP3, HELICS | Ubuntu image for OT-SIM and Panda Power projects | :x: |
 | bennu-dev | Ubuntu / jammy | Bennu, Brash, VS Code, xrdp, Remmina, GNOME Web, Wireshark, Nmap | A modified version of the bennu image used for developing and troubleshooting bennu mid-experiment | :white_check_mark: |
+
+> [!NOTE]
+> The `ot-sim` image is no longer built in this repository. Upstream
+> [patsec/ot-sim](https://github.com/patsec/ot-sim) now maintains its own
+> qcow2 (`.qc2`) image build.
 
 ## Contributing
 
