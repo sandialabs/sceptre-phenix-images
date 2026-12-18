@@ -176,14 +176,14 @@ the Makefile are shown below.
 
 | **_Target_** | **_OS / Release_** | **_Includes_** | **_Notes_** | **_GUI?_** |
 | ------------ | ------------------ | -------------- | ----------- | ---------- |
-| bennu | Ubuntu / jammy | Bennu, Brash | Official SCEPTRE image used for running bennu in experiments (includes brash shell) | :x: |
+| bennu | Ubuntu / resolute | Bennu, Brash | Official SCEPTRE image used for running bennu in experiments (includes brash shell). Ubuntu 26.04, from the bennu release's `_ubuntu26.04` debs. Time sync is ntpsec, which reads the `/etc/ntp.conf` that phenix injects | :x: |
 | docker-hello-world | Ubuntu / noble | Docker | Shows how you can run a service (dockerd) inside the chroot image build environment | :x: |
 | ntp | Ubuntu / noble | [chrony](https://chrony-project.org/doc/latest/chronyd.html) - network time protocol server | | :x: |
 | vyos | VyOS / rolling | [VyOS](https://docs.vyos.io/en/latest/) | Open-source enterprise-grade router platform | :x: |
 | minirouter | Ubuntu / noble | miniccc/minirouter | Minimega-based router | :x: |
 | soaptools | Ubuntu / jammy | filebeat,zeek,msf | preconfigured image for the [soap-hil topology](https://github.com/sandialabs/sceptre-phenix-topologies/tree/main/soap-hil) | :white_check_mark:  |
 | kali-purple | Kali / kali-rolling | Kali Purple, [Malcolm](https://github.com/idaholab/Malcolm) v26.12.0, Suricata, Docker, [parseus](https://github.com/sandialabs/parseus), [PEAT](https://github.com/sandialabs/PEAT) | Malcolm is on port 443 and parseus on 8443. Both install on first boot. See `scripts/kali-purple.sh` for options. 8+ cores, 32 GB RAM, 160G disk | :white_check_mark: |
-| bennu-dev | Ubuntu / jammy | Bennu, Brash, VS Code, xrdp, Remmina, GNOME Web, Wireshark, Nmap | A modified version of the bennu image used for developing and troubleshooting bennu mid-experiment | :white_check_mark: |
+| bennu-dev | Ubuntu / resolute | Bennu, Brash, VS Code, xrdp, Remmina, GNOME Web, Wireshark, Nmap | A modified version of the bennu image used for developing and troubleshooting bennu mid-experiment | :white_check_mark: |
 
 > [!NOTE]
 > The `ot-sim` image is no longer built in this repository. Upstream
